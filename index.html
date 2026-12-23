@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Матрица судьбы</title>
+<meta name="description" content="Полный расчёт матрицы судьбы по дате рождения: личная, совместимость, детская.">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main id="vvod">
+  <header>
+    <h1>Матрица судьбы</h1>
+    <p>Полный расчёт по дате рождения с расшифровкой. Бесплатно.</p>
+    <div id="veer" aria-hidden="true"></div>
+  </header>
+  <div class="vkladki" role="tablist">
+    <button role="tab" data-r="lich" id="tab-lich">Личная</button>
+    <button role="tab" data-r="para" id="tab-para">Пара</button>
+    <button role="tab" data-r="deti" id="tab-deti">Детская</button>
+  </div>
+  <form id="forma" novalidate autocomplete="off">
+    <div class="chel"><label for="imya1" id="l-imya1">Имя</label><input id="imya1" maxlength="30" placeholder="Можно не указывать">
+      <label for="data1">Дата рождения</label><input id="data1" inputmode="numeric" placeholder="дд.мм.гггг" maxlength="10" aria-describedby="osh1"><p class="osh" id="osh1" role="alert"></p></div>
+    <div class="chel" id="vtoroy" hidden><label for="imya2">Имя партнёра</label><input id="imya2" maxlength="30" placeholder="Можно не указывать">
+      <label for="data2">Дата рождения партнёра</label><input id="data2" inputmode="numeric" placeholder="дд.мм.гггг" maxlength="10" aria-describedby="osh2"><p class="osh" id="osh2" role="alert"></p></div>
+    <button class="glav" type="submit">Рассчитать</button>
+  </form>
+  <section id="istoriya" hidden><h2>Недавние расчёты</h2><div id="spisok"></div><button class="tih" id="steret" type="button">Стереть историю</button></section>
+  <p class="melko">Расчёт идёт прямо в телефоне: имена и даты никуда не отправляются. Матрица — способ поразмышлять о себе, а не медицинский, финансовый или психологический совет.</p>
+</main>
+<main id="itog" hidden></main>
+<dialog id="okno"><div id="okno-telo"></div><button class="glav" id="okno-zakr" type="button">Закрыть</button></dialog>
+<script src="calc.js"></script>
+<script src="teksty.js"></script>
+<script src="karty.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
