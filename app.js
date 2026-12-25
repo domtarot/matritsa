@@ -4,6 +4,8 @@ const $ = id => document.getElementById(id);
 const KONTAKT = 'aexhmc';
 // Ссылка на бота для кнопки «Поделиться».
 const SSYLKA = 'https://t.me/dom_tarot_bot';
+// Адрес бота в Cloudflare для счётчика посетителей, например 'https://imya.workers.dev'. Если пусто, ничего не считается.
+const SCHET = 'https://matritsa-bot.anisiaxp.workers.dev';
 const rub = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + '\u00a0₽';
 
 // ---------- Telegram: подключаем отдельно, чтобы приложение работало, даже если telegram.org недоступен ----------
@@ -17,9 +19,11 @@ sc.onload = () => {
   tg.ready(); tg.expand();
   try { tg.setHeaderColor('#0B0716'); tg.setBackgroundColor('#0B0716'); } catch (e) {}
   tg.BackButton.onClick(() => $('okno').open ? $('okno').close() : otkryt('glavnaya'));
-  nazad();
+  nazad(); schet('app');
 };
 document.head.append(sc);
+// Сообщаем боту только «что сделали» (открыли, рассчитали). Дата рождения и арканы не отправляются.
+const schet = tip => { if (SCHET && tg) fetch(SCHET.replace(/\/+$/, '') + '/schet', { method: 'POST', mode: 'no-cors', keepalive: true, body: JSON.stringify({ tip, initData: tg.initData }) }).catch(() => {}); };
 const tuk = () => { try { tg && tg.HapticFeedback.impactOccurred('light'); } catch (e) {} };
 const nazad = () => { if (tg) tg.BackButton[$('okno').open || stranitsa !== 'glavnaya' ? 'show' : 'hide'](); };
 // Прежняя версия хранила в телефоне имена и даты. Теперь истории нет, поэтому убираем их.
@@ -31,6 +35,7 @@ function otkryt(s) {
   for (const k of ['glavnaya', 'razbory']) $(k).hidden = k !== s;
   document.querySelectorAll('nav button').forEach(b => b.dataset.str === s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   scrollTo(0, 0); nazad();
+  if (s === 'razbory') schet('ceny');
 }
 document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) { otkryt(b.dataset.str); tuk(); } };
 
@@ -89,7 +94,7 @@ $('forma').onsubmit = e => {
   const v = $('data1').value, d = Calc.data(v);
   oshibka(d ? '' : v ? 'Такой даты нет. Проверь день, месяц и год, например 05.03.1994.' : 'Впиши дату рождения.');
   if (!d) { $('itog').hidden = true; return $('data1').focus(); }
-  $('data1').blur(); tuk(); pokazat(d);
+  $('data1').blur(); tuk(); pokazat(d); schet('raschet');
 };
 
 // ---------- Разборы и цены ----------
@@ -101,6 +106,7 @@ $('razbory').innerHTML = `<header><h1>Разборы</h1><p>Нажми на ра
   `<section class="vmeste"><h2>Как проходит оплата</h2><p>Кнопка откроет личный чат со мной в Telegram. Там договоримся об оплате и обо всех деталях.</p><button class="vtor" type="button" data-zakaz="vopros-mne">Написать мне в Telegram</button></section><p class="melko">Матрица и таро помогают посмотреть на ситуацию со стороны. Это не медицинская, юридическая или финансовая консультация.</p>`;
 const uejt = (f, name, podp) => `<figure><img src="uejt/${f}.webp" width="320" height="548" alt="${name}, карта таро Уэйта" loading="lazy"><figcaption><b>${name}</b>${podp}</figcaption></figure>`;
 function primer(u) {
+  schet('primer');
   let h = `<p class="tiho">${u.kto}</p>`;
   if (u.razdely) {
     const t = tochki(Calc, u);
@@ -117,6 +123,7 @@ function okno(zag, telo) {
 }
 function zakaz(u) {
   if (!KONTAKT) return okno('Запись скоро откроется', '<p>Сейчас записаться ещё нельзя. Загляни чуть позже.</p>');
+  schet(u ? 'oplata' : 'vopros');
   const url = `https://t.me/${KONTAKT}?text=${encodeURIComponent(u ? `Здравствуйте! Хочу оплатить: ${u.name}, ${rub(u.cena)}.` : 'Здравствуйте! У меня вопрос о разборах.')}`;
   if (tg) tg.openTelegramLink(url); else window.open(url, '_blank', 'noopener');
 }
