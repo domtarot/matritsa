@@ -77,4 +77,8 @@ figcaption{font-size:14px;line-height:1.35;color:var(--tih);margin-top:6px}figca
 .cifra{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#F6EFE4;color:var(--kon);font-size:34px;font-weight:900;line-height:1}
 .usluga{background:var(--pole);border-radius:18px;margin-bottom:12px;padding-bottom:16px}
 .usluga details{margin:0}.usluga summary{padding-bottom:4px}.usluga .telo{padding-bottom:0}.usluga .telo{padding-top:12px}
-.usluga>.glav{display:block;width:calc(100% - 32px);margin:12px 16px 0}
+.cena small{display:block;font-size:14px;font-weight:400;color:var(--tih);text-align:right}
+.usluga>.glav,.usluga>.vtor{display:block;width:calc(100% - 32px);margin:12px 16px 0}
+
+.vmeste ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.vmeste li{padding:0}.vmeste li::before{content:none}

@@ -4,36 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Матрица судьбы</title>
-<meta name="description" content="Рассчитай аркан визитки и аркан центра по дате рождения. Личные разборы матрицы и расклады таро.">
+<meta name="description" content="Раскройте свою Матрицу судьбы: каждый день один новый аркан. Личные разборы матрицы и расклады таро.">
 <link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="igra.css">
 </head>
 <body>
-<main id="glavnaya">
-  <header>
-    <h1>Матрица судьбы</h1>
-    <p>Узнай два главных аркана: кто ты внутри и каким тебя видят люди.</p>
-    <div id="veer" aria-hidden="true"></div>
-  </header>
+<main id="zagruzka"><p id="zagr-tekst" role="status">Открываем вашу матрицу…</p><div id="zagr-knopka"></div></main>
+<main id="start" hidden>
+  <h1>Ваша Матрица судьбы уже ждёт своего раскрытия</h1>
+  <div id="veer" aria-hidden="true"></div>
   <form id="forma" novalidate autocomplete="off">
     <label for="data1">Дата рождения</label>
-    <input id="data1" inputmode="numeric" placeholder="дд.мм.гггг" maxlength="10" aria-describedby="osh1">
-    <p class="osh" id="osh1" role="alert"></p>
-    <button class="glav" type="submit">Рассчитать</button>
+    <input id="data1" inputmode="numeric" placeholder="дд.мм.гггг" maxlength="10" aria-describedby="osh">
+    <label class="soglasie"><input type="checkbox" id="soglasie"><span>Согласие: дата рождения и мой номер в Telegram хранятся на сервере, чтобы сохранять прогресс. Удалить их можно в любой момент в разделе «Мои арканы».</span></label>
+    <p id="osh" role="alert"></p>
+    <button class="glav" type="submit" id="rasschitat">Рассчитать мою матрицу</button>
   </form>
-  <div id="itog" hidden></div>
-  <p class="melko">Дата никуда не отправляется, расчёт идёт в телефоне. Матрица помогает подумать о себе и не заменяет врача, психолога или финансового консультанта.</p>
+  <p class="melko">Матрица помогает подумать о себе и не заменяет врача, психолога или финансового консультанта.</p>
 </main>
+<main id="igra" hidden>
+  <h1>Ваша матрица судьбы</h1>
+  <div id="ramka"><div id="kamera"></div></div>
+  <p id="podskaz" aria-live="polite"></p>
+  <section id="progress" aria-label="Прогресс"><p id="schet"></p><div id="risochki" aria-hidden="true"></div><p id="ostalos"></p></section>
+  <button class="glav" type="button" id="otkryt"></button>
+</main>
+<main id="spisok" hidden></main>
 <main id="razbory" hidden></main>
 <nav aria-label="Страницы">
-  <button type="button" data-str="glavnaya">Расчёт</button>
-  <button type="button" data-str="razbory">Разборы и цены</button>
+  <button type="button" data-str="igra">Матрица</button>
+  <button type="button" data-str="spisok">Мои арканы</button>
+  <button type="button" data-str="razbory">Разборы</button>
 </nav>
+<dialog id="list" aria-labelledby="list-zag"><button type="button" id="zakryt">Закрыть</button><div id="telo"></div></dialog>
 <dialog id="okno" aria-labelledby="okno-zag"><div class="shapka"><h2 id="okno-zag"></h2><button type="button" id="okno-zakr">Закрыть</button></div><div id="okno-telo"></div></dialog>
 <script src="calc.js"></script>
 <script src="teksty.js"></script>
 <script src="razbor.js"></script>
 <script src="uslugi.js"></script>
-<script src="karty.js"></script>
+<script src="shema.js"></script>
+<script src="trakt.js"></script>
+<script src="trakt-baza.js"></script>
+<script src="trakt-linii.js"></script>
+<script src="glubina.js"></script>
+<script src="igra.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
