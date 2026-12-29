@@ -35,10 +35,10 @@ try { localStorage.removeItem('matritsa-istoriya'); } catch (e) {}
 function otkryt(s) {
   if (igra.zanyata()) return;
   stranitsa = s;
-  igra.pokazat(s); $('razbory').hidden = s !== 'razbory';
+  igra.pokazat(s); $('razbory').hidden = s !== 'razbory'; $('para').hidden = s !== 'para';
   document.querySelectorAll('nav button').forEach(b => b.dataset.str === s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   scrollTo(0, 0); nazad();
-  if (s === 'razbory') schet('ceny');
+  if (s === 'razbory') { risovatRazbory(); schet('ceny'); }
 }
 document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) { otkryt(b.dataset.str); tuk(); } };
 function podelit(txt) {
@@ -53,16 +53,24 @@ async function server(put, dop = {}) {
   } catch (e) { return { ok: false, status: 0, d: {} }; } finally { clearTimeout(chasy); }
 }
 const igra = Igra({ server, schet, tuk, otkryt, podelit, nazad, SSYLKA });
+StranitsaPary({ tuk, kRazboru: id => { otkryt('razbory'); const a = $('usl-' + id); a.querySelector('details').open = true; a.scrollIntoView({ block: 'start' }); } });
 
 // ---------- Разборы и цены ----------
 const usluga = id => USLUGI.find(u => u.id === id);
 // Две кнопки: главная выставляет счёт в звёздах, под ней вторая открывает личный чат.
-const knopkiOplaty = u => `<button class="glav" type="button" data-zvezdy="${u.id}">Оплатить ${zv(u.zvezdy).replace("⭐", "звёзд")}</button><button class="vtor" type="button" data-zakaz="${u.id}">Оплатить другим способом</button>`;
-$('razbory').innerHTML = `<header><h1>Разборы</h1><p>Нажми на разбор, чтобы увидеть, что ты получишь.</p></header>` + USLUGI.map(u => `<article class="usluga"><details>
-  <summary><span class="nazv">${u.name}</span><span class="cena">${zv(u.zvezdy)}<small>или ${rub(u.cena)}</small></span>${u.srok ? `<span class="srok">${u.srok}</span>` : ''}<span class="kratko">${u.kratko}</span></summary>
+const knopkiOplaty = u => `<button class="glav" type="button" data-zvezdy="${u.id}">Оплатить ${zv(tsena(u).zvezdy).replace("⭐", "звёзд")}</button><button class="vtor" type="button" data-zakaz="${u.id}">Оплатить другим способом</button>`;
+let narisovanoNg = null; // с новогодними ценами нарисована страница или с обычными
+function risovatRazbory() {
+const ng = USLUGI.some(u => tsena(u).ng);
+if (ng === narisovanoNg) return;
+narisovanoNg = ng;
+$('razbory').innerHTML = `<header><h1>Разборы</h1><p>Нажми на разбор, чтобы увидеть, что ты получишь.</p></header>` + (ng ? `<section class="vmeste ng"><h2>Новогодние цены</h2><p>Действуют до 7 января включительно. С\u00a08\u00a0января личная матрица, совместимость и один вопрос будут стоить по ${rub(usluga('lich').cena)}. Расклад таро остаётся ${rub(usluga('taro').cena)}.</p></section>` : '') + USLUGI.map(u => `<article class="usluga" id="usl-${u.id}"><details>
+  <summary><span class="nazv">${u.name}</span><span class="cena">${zv(tsena(u).zvezdy)}<small>или ${rub(tsena(u).cena)}</small></span>${tsena(u).ng ? `<span class="srok ng-srok">Новогодняя цена до 7 января, потом ${rub(u.cena)}</span>` : ''}${u.srok ? `<span class="srok">${u.srok}</span>` : ''}<span class="kratko">${u.kratko}</span></summary>
   <div class="telo"><h3>Что ты получишь</h3><dl>${(u.razdely || u.vnutri).map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl>${u.gluboko ? `<h3 class="glub">Глубже о каждом аркане матрицы</h3><dl>${u.gluboko.map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl>` : ''}
   ${u.zagPrimer ? `<button class="vtor" type="button" data-primer="${u.id}">Посмотреть пример</button>` : ''}</div></details>${knopkiOplaty(u)}</article>`).join('') +
   `<section class="vmeste"><h2>Как проходит оплата</h2><ul><li><b>Звёздами.</b> Это внутренние деньги Telegram. Если их не хватает, Telegram сам предложит купить.</li><li><b>Другим способом.</b> Кнопка откроет личный чат со мной, там договоримся.</li><li><b>Когда придёт разбор.</b> В течение 2 часов после оплаты. Личная матрица придёт файлом в чат с ботом. Время для часового расклада таро выберем вместе в чате.</li><li><b>Если что-то не так.</b> Напиши мне, и я верну звёзды или пришлю разбор заново.</li></ul><button class="vtor" type="button" data-zakaz="vopros-mne">Написать мне в Telegram</button></section><p class="melko">Матрица и таро помогают посмотреть на ситуацию со стороны. Это не медицинская, юридическая или финансовая консультация.</p>`;
+}
+risovatRazbory();
 const uejt = (f, name, podp) => `<figure><img src="uejt/${f}.webp" width="320" height="548" alt="${name}, карта таро Уэйта" loading="lazy"><figcaption><b>${name}</b>${podp}</figcaption></figure>`;
 function primer(u) {
   schet('primer');
@@ -109,7 +117,7 @@ const vChat = txt => { const url = `https://t.me/${KONTAKT}?text=${encodeURIComp
 function zakaz(u) {
   if (!KONTAKT) return okno('Запись скоро откроется', '<p>Сейчас записаться ещё нельзя. Загляни чуть позже.</p>');
   schet(u ? 'oplata' : 'vopros');
-  vChat(u ? `Здравствуйте! Хочу оплатить другим способом: ${u.name}, ${rub(u.cena)}.` : 'Здравствуйте! У меня вопрос о разборах.');
+  vChat(u ? `Здравствуйте! Хочу оплатить другим способом: ${u.name}, ${rub(tsena(u).cena)}.` : 'Здравствуйте! У меня вопрос о разборах.');
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-primer],[data-zakaz],[data-zvezdy],[data-kupleno],[data-k-date]');

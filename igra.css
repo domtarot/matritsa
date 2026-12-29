@@ -77,16 +77,16 @@ input::placeholder{color:#9C8FBD}input[aria-invalid=true]{border-color:#FF7D8E}
 .stroka{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--lin)}
 .stroka span:nth-child(2){flex:1;font-weight:700}.stroka small{display:block;font-size:14px;font-weight:400;color:var(--tih);line-height:1.35}
 .stroka .kruzhok{width:44px;height:44px;font-size:20px;margin:0;flex:none}
-.stroka .tri{display:flex;gap:5px}.tri i{width:14px;height:14px;border-radius:50%;border:1px solid #6B559C}.tri i.da{background:var(--c);border-color:var(--c)}
+.stroka .tri{display:flex;gap:5px}.tri i{width:14px;height:14px;border-radius:50%;border:1px solid #6B559C}.tri i.da{background:var(--c);border-color:var(--c)}.tri i.obsh{border:2px solid var(--c)}
 .stroka svg{width:44px;height:44px;flex:none}
-button.stroka:disabled{cursor:default}
+button.stroka{background:none}button.stroka:disabled{cursor:default}
 @media(max-width:350px){.lico{grid-template-columns:104px 1fr}.lico h2{font-size:20px}}
 @media(max-height:640px){#kamera svg{max-height:48dvh}#igra h1{font-size:22px}#start h1{font-size:26px}#veer{height:180px}#veer .karta{width:104px;height:177px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 #otkryt{font-size:17px;padding:6px 2px;letter-spacing:-.01em}
 #zakryt:focus-visible{outline-offset:-4px;border-radius:12px}
 @media(max-width:350px){#otkryt{font-size:15.5px}}
-nav{grid-template-columns:repeat(3,1fr)}nav button{padding:0 4px}
+nav{grid-template-columns:repeat(4,auto);gap:2px;padding-inline:max(8px,calc(50% - 284px))}nav button{padding:0 7px;font-size:14.5px;min-width:max-content}@media(max-width:350px){nav{padding-inline:4px;gap:0}nav button{font-size:12.5px;padding:0 5px}}
 #start .glav,#igra .glav{margin-top:0}
 .soglasie{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;font-size:14px;line-height:1.4;margin-bottom:14px;padding:6px 0;cursor:pointer}
 .soglasie input{width:24px;height:24px;min-height:0;margin:0;padding:0;accent-color:var(--zh)}
@@ -105,3 +105,18 @@ nav{grid-template-columns:repeat(3,1fr)}nav button{padding:0 4px}
 .tiho-m{font-size:14px;color:var(--tih);margin:10px 0 0!important}
 .zakryto .nachalo{margin:0}.zakryto .blur{max-height:72px}
 .usluga .telo .glub{margin-top:18px}
+
+/* совместимость */
+#forma-pary input{margin-bottom:12px}#forma-pary .osh{margin:-4px 0 0}#forma-pary .tiho-m{text-align:center}
+#itog-pary{scroll-margin-top:-4px}
+.krug-pary{text-align:center}
+.krug{position:relative;width:min(220px,64vw);margin:6px auto 16px}
+.krug svg{display:block;width:100%;height:auto}.krug circle{fill:none;stroke-width:13}
+.krug .dorozhka{stroke:var(--lin)}.krug .hod{stroke:var(--zh);stroke-linecap:round}
+.krug p{position:absolute;inset:0;display:flex;align-items:baseline;justify-content:center;align-content:center;flex-wrap:wrap;margin:0;font-size:26px;font-weight:800;color:var(--tih)}
+.krug b{font-size:68px;line-height:1;font-weight:900;color:var(--tekst);font-variant-numeric:tabular-nums}
+.dve{display:grid;grid-template-columns:repeat(2,minmax(0,128px));justify-content:center;gap:24px;margin:14px 0 16px}.dve.odna{grid-template-columns:128px}
+.dve figure{margin:0;text-align:center}.dve figcaption{font-weight:700;line-height:1.35;margin:8px -10px 0}.dve small{display:block;font-size:14px;font-weight:400;color:var(--tih)}
+.dve b{display:grid;place-items:center;width:44px;height:44px;margin:-30px auto 4px;position:relative;border-radius:50%;background:var(--krem);color:var(--kon);font-size:20px;font-weight:900;box-shadow:0 0 0 4px var(--pole)}
+#itog-pary .vopros{margin:0}
+.zakr-para .zakryto{margin-top:0;padding-top:0;border:0}.zakr-para .zakryto h3:first-child{margin-top:0}

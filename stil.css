@@ -82,3 +82,7 @@ figcaption{font-size:14px;line-height:1.35;color:var(--tih);margin-top:6px}figca
 
 .vmeste ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .vmeste li{padding:0}.vmeste li::before{content:none}
+/* новогодние цены */
+.ng{margin:0 0 14px;border:1px solid var(--zh)}
+.ng h2{color:var(--zh)}
+.usluga .ng-srok{color:var(--zh);grid-column:1/-1;text-align:left;margin-top:6px}

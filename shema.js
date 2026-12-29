@@ -4,6 +4,9 @@ const T = '#2B1D1A', CHAKRY = { saha: ['Сахасрара', '#A067E8', T], adzh
   mani: ['Манипура', '#FFD34E', T], svad: ['Свадхистана', '#FF9A4A', T], mula: ['Муладхара', '#F25C69', T], net: ['', '#F6EFE4', T] }; // цвета первой версии приложения
 const CH = { A: 'saha', B: 'saha', A2: 'adzh', B2: 'adzh', A1: 'vish', B1: 'vish', A3: 'anah', B3: 'anah', E: 'mani', C1: 'svad', D1: 'svad', C: 'mula', D: 'mula' };
 const chakra = k => CHAKRY[CH[k] || 'net'];
+// У Силы и Справедливости на картах Уэйта напечатаны VIII и XI, а в методе 11 и 8: берём копии без номера.
+const kartinka = n => `uejt/${n === 8 || n === 11 ? 'i' + n : n % 22}.webp`;
+const ZAMOK = '<svg viewBox="0 0 20 22" width="18" height="20" aria-hidden="true"><path d="M6 10V6.500a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3" y="9.500" width="14" height="11" rx="2.500" fill="currentColor"/></svg>';
 const MESTA = {}; // точка -> [x, y, радиус]
 { const ugol = { A: 180, F: 225, B: 270, G: 315, C: 0, H: 45, D: 90, I: 135 };
   const na = (g, r) => [210 + r * Math.cos(g * Math.PI / 180), 210 + r * Math.sin(g * Math.PI / 180)];

@@ -13,8 +13,6 @@ const est = k => k in t, skolko = () => poryadok.length, vse = () => skolko() >=
 const gotova = l => l.t.every(est);
 const gotovye = () => LINII.filter(gotova).length;
 const cvet = k => { const [, c, tx] = chakra(k); return `--c:${c};--t:${tx}`; };
-// У Силы и Справедливости на картах Уэйта напечатаны VIII и XI, а в методе 11 и 8: берём копии без номера.
-const kartinka = n => `uejt/${n === 8 || n === 11 ? 'i' + n : n % 22}.webp`;
 
 // ---------- Схема ----------
 const P = k => MESTA[k][0].toFixed(1) + ' ' + MESTA[k][1].toFixed(1);
@@ -140,7 +138,7 @@ async function otkrytSled() {
   trakt(k, true, nagrady().filter(x => x[1] && !nag.includes(x[0]))); kamera(null);
   const novLinii = LINII.filter(l => gotova(l) && !linii.includes(l)), konec = vse();
   $('list').addEventListener('close', async () => {
-    if (stranitsa !== 'igra') return; // ушли в разборы: линии ждут в «Моих арканах»
+    if (stranitsa !== 'igra') return; // ушли в разборы: линии ждут в «Арканах»
     for (const l of novLinii) { await liniyaGotova(l); if (stranitsa !== 'igra') return; }
     if (konec) final();
   }, { once: true });
@@ -160,12 +158,11 @@ function okno(h) { $('telo').innerHTML = h; if (!$('list').open) $('list').showM
 const ul = (a, k) => `<ul class="${k}">${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
 // Закрытая часть: глубокое продолжение этого же аркана (glubina.js). Под размытием не платный текст, а общие слова об аркане:
 // платного текста в приложении нет, поэтому подсмотреть его нельзя.
-const ZAMOK = '<svg viewBox="0 0 20 22" width="18" height="20" aria-hidden="true"><path d="M6 10V6.500a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3" y="9.500" width="14" height="11" rx="2.500" fill="currentColor"/></svg>';
 const CENA = USLUGI.find(u => u.id === 'lich');
 function polnyy(zag, txt, zagolovki, nn, nachala = []) {
   const fon = i => { const a = ARKANY[nn[i % nn.length]], p = [a.urok, a.minus, a.sut, a.sovet, a.plus]; return [0, 1, 2].map(d => p[(i + d) % 5]).join(' '); };
   return `<section class="zakryto" aria-label="Закрытая часть, открывается в полном разборе"><h2>${zag}</h2>${zagolovki.map((z, i) => `<h3>${ZAMOK}<span>${z}</span></h3>${nachala[i] ? `<p class="nachalo">${nachala[i]}</p>` : ''}<p class="blur" aria-hidden="true">${fon(i)}</p>`).join('')}</section>
-  <section class="polnyy"><span class="zamok-b">${ZAMOK}</span><h2>Это только начало вашего разбора</h2><p>${txt}</p><button class="glav" type="button" data-razbor>Открыть полный разбор</button><p class="tiho-m">${CENA.zvezdy}\u00a0⭐ или ${CENA.cena}\u00a0₽, личный разбор всей матрицы</p></section><button class="vtor" type="button" data-zakr>Вернуться к матрице</button>`;
+  <section class="polnyy"><span class="zamok-b">${ZAMOK}</span><h2>Это только начало вашего разбора</h2><p>${txt}</p><button class="glav" type="button" data-razbor>Открыть полный разбор</button><p class="tiho-m">${tsena(CENA).zvezdy}\u00a0⭐ или ${tsena(CENA).cena}\u00a0₽, личный разбор всей матрицы${tsena(CENA).ng ? `. Новогодняя цена до 7\u00a0января, потом ${CENA.cena}\u00a0₽` : ''}</p></section><button class="vtor" type="button" data-zakr>Вернуться к матрице</button>`;
 }
 const nagradaHtml = a => a.map(([n]) => `<div class="nagrada">${zvezda(true)}<span>${n}<small>Новая награда</small></span></div>`).join('');
 function trakt(k, novyy, nag = []) {
@@ -194,12 +191,20 @@ function final() {
 }
 
 // ---------- Мои арканы ----------
+// Пять арканов стоят сразу в двух линиях. Цветом закрашиваем такой аркан только в первой из них, иначе кажется, что открыто больше, чем есть.
+// Во второй линии он обведён, пока линия не раскрыта целиком. Главный аркан открыт с самого начала, поэтому обведён всегда.
+const svoi = i => LINII[i].t.filter(k => k !== 'E' && !LINII.slice(0, i).some(l => l.t.includes(k)));
+const OBSHCHIY = { E: 'третий, ваш главный аркан, уже есть', C1: 'третий общий с денежной линией', X: 'третий общий с денежной линией', D1: 'третий общий с линией отношений' };
+function strokaLinii(l, i) {
+  const sv = svoi(i), da = gotova(l), n = sv.filter(est).length, ob = l.t.find(k => !sv.includes(k));
+  return `<button class="stroka" type="button" data-lin="${i}" ${da ? '' : 'disabled'}><span class="tri">${l.t.map(k => `<i class="${!est(k) ? '' : da || sv.includes(k) ? 'da' : 'obsh'}" style="${cvet(k)}"></i>`).join('')}</span><span>${l.n}<small>${da ? 'Раскрыта, можно читать' : `Открыто ${n} из ${sv.length}${ob ? ', ' + OBSHCHIY[ob] : ''}`}</small></span></button>`;
+}
 const zvezda = da => `<svg viewBox="0 0 44 44" aria-hidden="true"><g fill="${da ? '#FFD34E' : 'none'}" fill-opacity=".18" stroke="${da ? '#FFD34E' : '#6B559C'}" stroke-width="1.2"><path d="M22 4L40 22L22 40L4 22Z"/><path d="M9.300 9.300H34.700V34.700H9.300Z"/></g><circle cx="22" cy="22" r="6" fill="${da ? '#FFD34E' : 'none'}" stroke="${da ? '#FFD34E' : '#6B559C'}"/></svg>`;
 const nagrady = () => { const n = skolko(), pol = Math.ceil(VSEGO / 2); return [['Первое открытие', n > 1, 'Откройте первую закрытую позицию'], ['Первая линия', gotovye() > 0, 'Раскройте любую линию целиком'], ['Пять позиций', n >= 5, 'Откройте 5 позиций'], ['Десять позиций', n >= 10, 'Откройте 10 позиций'], ['Половина матрицы', n >= pol, `Откройте ${pol} позиций`], ['Вся матрица', n >= VSEGO, 'Раскройте все позиции']]; };
 function spisok() {
   if (!skolko()) { $('spisok').innerHTML = '<h1>Мои арканы</h1><p class="net">Здесь появятся ваши арканы, когда матрица будет рассчитана.</p>'; return; }
   $('spisok').innerHTML = `<h1>Мои арканы</h1><p class="net">Открытое остаётся с вами навсегда.</p><section><h2>Открытые позиции</h2>${[...poryadok].reverse().map(k => `<button class="stroka" type="button" data-chit="${k}" style="${cvet(k)}"><span class="kruzhok">${t[k]}</span><span>${POZ[k][1]}<small>${ARKANY[t[k]].name}</small></span></button>`).join('')}</section>
-    <section><h2>Линии</h2>${LINII.map((l, i) => { const n = l.t.filter(est).length; return `<button class="stroka" type="button" data-lin="${i}" ${n < 3 ? 'disabled' : ''}><span class="tri">${l.t.map(k => `<i class="${est(k) ? 'da' : ''}" style="${cvet(k)}"></i>`).join('')}</span><span>${l.n}<small>${n < 3 ? `Открыто ${n} из 3` : 'Раскрыта, можно читать'}</small></span></button>`; }).join('')}</section>
+    <section><h2>Линии</h2>${LINII.map(strokaLinii).join('')}</section>
     <section><h2>Награды</h2>${nagrady().map(([n, da, kak]) => `<div class="stroka">${zvezda(da)}<span class="${da ? '' : 'net'}">${n}<small>${da ? 'Получена' : kak}</small></span></div>`).join('')}</section>
     <button class="vtor" type="button" id="podelit" style="margin-top:12px">Поделиться</button>
     <section><h2>Мои данные</h2><p>На сервере хранятся ваша дата рождения, номер в Telegram, открытые позиции и покупки, если они были. Ошиблись датой или хотите начать заново? Удалите данные.</p><button class="vtor" type="button" id="udalit">Удалить мои данные</button></section>`;
@@ -218,14 +223,7 @@ async function udalit(b) {
 // ---------- Нажатия ----------
 const oshibka = (txt, pole) => { $('osh').textContent = txt; $('data1').setAttribute('aria-invalid', pole === 'data1'); if (pole) $(pole).focus(); };
 $('data1').addEventListener('input', e => {
-  const el = e.target; oshibka('');
-  if (e.inputType && e.inputType.startsWith('delete')) return;
-  let s = el.value.replace(/[^\d.,/ -]/g, '').replace(/[,/ -]/g, '.');
-  if (/^\d{4}\.\d{1,2}\.\d{1,2}$/.test(s)) s = s.split('.').reverse().map(x => x.padStart(2, '0')).join('.');
-  const ch = s.split('.');
-  if (ch.length > 1) { ch[0] = ch[0].padStart(2, '0'); if (ch.length > 2) ch[1] = ch[1].padStart(2, '0'); s = ch.join(''); }
-  s = s.slice(0, 8);
-  el.value = s.length >= 4 ? `${s.slice(0, 2)}.${s.slice(2, 4)}.${s.slice(4)}` : s.length >= 2 ? `${s.slice(0, 2)}.${s.slice(2)}` : s;
+  oshibka(''); formatDaty(e);
 });
 $('soglasie').onchange = () => oshibka('');
 $('forma').onsubmit = async e => {

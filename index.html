@@ -16,7 +16,7 @@
   <form id="forma" novalidate autocomplete="off">
     <label for="data1">Дата рождения</label>
     <input id="data1" inputmode="numeric" placeholder="дд.мм.гггг" maxlength="10" aria-describedby="osh">
-    <label class="soglasie"><input type="checkbox" id="soglasie"><span>Согласие: дата рождения и мой номер в Telegram хранятся на сервере, чтобы сохранять прогресс. Удалить их можно в любой момент в разделе «Мои арканы».</span></label>
+    <label class="soglasie"><input type="checkbox" id="soglasie"><span>Согласие: дата рождения и мой номер в Telegram хранятся на сервере, чтобы сохранять прогресс. Удалить их можно в любой момент в разделе «Арканы».</span></label>
     <p id="osh" role="alert"></p>
     <button class="glav" type="submit" id="rasschitat">Рассчитать мою матрицу</button>
   </form>
@@ -30,10 +30,12 @@
   <button class="glav" type="button" id="otkryt"></button>
 </main>
 <main id="spisok" hidden></main>
+<main id="para" hidden></main>
 <main id="razbory" hidden></main>
 <nav aria-label="Страницы">
   <button type="button" data-str="igra">Матрица</button>
-  <button type="button" data-str="spisok">Мои арканы</button>
+  <button type="button" data-str="spisok">Арканы</button>
+  <button type="button" data-str="para">Совместимость</button>
   <button type="button" data-str="razbory">Разборы</button>
 </nav>
 <dialog id="list" aria-labelledby="list-zag"><button type="button" id="zakryt">Закрыть</button><div id="telo"></div></dialog>
@@ -47,6 +49,7 @@
 <script src="trakt-baza.js"></script>
 <script src="trakt-linii.js"></script>
 <script src="glubina.js"></script>
+<script src="sovmest.js"></script>
 <script src="igra.js"></script>
 <script src="app.js"></script>
 </body>
